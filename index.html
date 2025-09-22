@@ -87,7 +87,7 @@
             transition: background-color 0.3s;
         }
 
-        nav ul li a:hover {
+        nav ul li a:hover, nav ul li a.active {
             background-color: rgba(255, 255, 255, 0.1);
         }
 
@@ -478,6 +478,116 @@
         .notification.show {
             transform: translateX(0);
         }
+
+        /* Table Styles */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 1.5rem;
+        }
+
+        th, td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: var(--light);
+            font-weight: 600;
+        }
+
+        /* Badge Styles */
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background-color: var(--success);
+            color: white;
+        }
+
+        .badge-warning {
+            background-color: var(--warning);
+            color: black;
+        }
+
+        .badge-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #ddd;
+            margin-bottom: 1.5rem;
+        }
+
+        .tab {
+            padding: 0.75rem 1.5rem;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab.active {
+            border-bottom: 3px solid var(--primary);
+            font-weight: 600;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            border-radius: 8px;
+            padding: 2rem;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-header h3 {
+            color: var(--primary);
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
     </style>
 </head>
 <body>
@@ -511,7 +621,7 @@
                 </div>
                 <nav>
                     <ul>
-                        <li><a href="#" data-page="dashboard">Dashboard</a></li>
+                        <li><a href="#" data-page="dashboard" class="active">Dashboard</a></li>
                         <li><a href="#" data-page="health-monitoring">Health Monitoring</a></li>
                         <li><a href="#" data-page="daily-management">Daily Management</a></li>
                         <li><a href="#" data-page="appointments">Appointments</a></li>
@@ -521,6 +631,7 @@
                     </ul>
                 </nav>
                 <div class="user-actions">
+                    <span id="user-greeting" style="margin-right: 1rem;">Hello, User!</span>
                     <button id="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</button>
                 </div>
             </div>
@@ -529,7 +640,7 @@
         <main>
             <div class="container">
                 <!-- Dashboard Page -->
-                <div id="dashboard" class="page">
+                <div id="dashboard" class="page active">
                     <div class="page-header">
                         <h1>Health Dashboard</h1>
                         <p>Welcome back! Here's an overview of your health stats.</p>
@@ -686,9 +797,6 @@
                     </div>
                 </div>
 
-                <!-- Other pages would be defined here with similar structure -->
-                <!-- For brevity, I'll include just the structure for one more page -->
-
                 <!-- Daily Management Page -->
                 <div id="daily-management" class="page">
                     <div class="page-header">
@@ -755,7 +863,7 @@
                                 <small>500mg tablets</small>
                             </div>
                             <div>
-                                <span class="badge" style="background-color: #28a745; color: white; padding: 0.25rem 0.5rem; border-radius: 4px;">15 days left</span>
+                                <span class="badge badge-success">15 days left</span>
                             </div>
                         </div>
                         <div class="list-item">
@@ -764,7 +872,7 @@
                                 <small>10mg tablets</small>
                             </div>
                             <div>
-                                <span class="badge" style="background-color: #ffc107; color: black; padding: 0.25rem 0.5rem; border-radius: 4px;">7 days left</span>
+                                <span class="badge badge-warning">7 days left</span>
                             </div>
                         </div>
                         <div class="list-item">
@@ -773,10 +881,10 @@
                                 <small>20mg tablets</small>
                             </div>
                             <div>
-                                <span class="badge" style="background-color: #dc3545; color: white; padding: 0.25rem 0.5rem; border-radius: 4px;">3 days left</span>
+                                <span class="badge badge-danger">3 days left</span>
                             </div>
                         </div>
-                        <button class="btn btn-secondary">Request Refill</button>
+                        <button class="btn btn-secondary" id="request-refill-btn">Request Refill</button>
                     </div>
 
                     <div class="card">
@@ -823,37 +931,544 @@
                     </div>
                 </div>
 
-                <!-- Placeholder for other pages (would be implemented similarly) -->
+                <!-- Appointments Page -->
                 <div id="appointments" class="page">
                     <div class="page-header">
                         <h1>Appointments & Reminders</h1>
                         <p>Manage your appointments and set reminders.</p>
                     </div>
-                    <!-- Content would go here -->
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Upcoming Appointments</h3>
+                            <button class="btn" id="add-appointment-btn">+ New Appointment</button>
+                        </div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date & Time</th>
+                                    <th>Provider</th>
+                                    <th>Type</th>
+                                    <th>Location</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="appointments-list">
+                                <tr>
+                                    <td>Tomorrow, 2:00 PM</td>
+                                    <td>Dr. Smith</td>
+                                    <td>Check-up</td>
+                                    <td>Main Clinic</td>
+                                    <td>
+                                        <button class="btn btn-secondary btn-sm">Edit</button>
+                                        <button class="btn btn-danger btn-sm">Cancel</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>June 15, 10:30 AM</td>
+                                    <td>Dr. Johnson</td>
+                                    <td>Specialist</td>
+                                    <td>Specialty Center</td>
+                                    <td>
+                                        <button class="btn btn-secondary btn-sm">Edit</button>
+                                        <button class="btn btn-danger btn-sm">Cancel</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>June 22, 9:00 AM</td>
+                                    <td>Nurse Practitioner</td>
+                                    <td>Blood Test</td>
+                                    <td>Lab</td>
+                                    <td>
+                                        <button class="btn btn-secondary btn-sm">Edit</button>
+                                        <button class="btn btn-danger btn-sm">Cancel</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Set Reminder</h3>
+                        </div>
+                        <div class="form-group">
+                            <label for="appointment-reminder-title">Reminder Title</label>
+                            <input type="text" id="appointment-reminder-title" placeholder="Enter reminder title">
+                        </div>
+                        <div class="form-group">
+                            <label for="appointment-reminder-date">Date</label>
+                            <input type="date" id="appointment-reminder-date">
+                        </div>
+                        <div class="form-group">
+                            <label for="appointment-reminder-time">Time</label>
+                            <input type="time" id="appointment-reminder-time">
+                        </div>
+                        <div class="form-group">
+                            <label for="appointment-reminder-notes">Notes</label>
+                            <textarea id="appointment-reminder-notes" rows="3" placeholder="Any additional notes"></textarea>
+                        </div>
+                        <button class="btn" id="set-appointment-reminder-btn">Set Reminder</button>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Calendar Sync</h3>
+                        </div>
+                        <p>Sync your appointments with your calendar application.</p>
+                        <button class="btn btn-secondary" id="sync-calendar-btn">
+                            <i class="fas fa-sync"></i> Sync with Calendar
+                        </button>
+                    </div>
                 </div>
 
+                <!-- Communication Page -->
                 <div id="communication" class="page">
                     <div class="page-header">
                         <h1>Communication</h1>
                         <p>Connect with your care team and community.</p>
                     </div>
-                    <!-- Content would go here -->
+
+                    <div class="tabs">
+                        <div class="tab active" data-tab="care-team">Care Team</div>
+                        <div class="tab" data-tab="community">Community Chat</div>
+                        <div class="tab" data-tab="contacts">Contacts</div>
+                    </div>
+
+                    <div class="tab-content active" id="care-team-tab">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Message Your Care Team</h3>
+                            </div>
+                            <div class="form-group">
+                                <label for="care-team-recipient">To</label>
+                                <select id="care-team-recipient">
+                                    <option value="dr-smith">Dr. Smith (Primary Care)</option>
+                                    <option value="dr-johnson">Dr. Johnson (Specialist)</option>
+                                    <option value="nurse-amy">Nurse Amy</option>
+                                    <option value="nutritionist">Nutritionist</option>
+                                    <option value="entire-team">Entire Care Team</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="care-team-subject">Subject</label>
+                                <input type="text" id="care-team-subject" placeholder="Subject of your message">
+                            </div>
+                            <div class="form-group">
+                                <label for="care-team-message">Message</label>
+                                <textarea id="care-team-message" rows="5" placeholder="Type your message here"></textarea>
+                            </div>
+                            <button class="btn" id="send-care-team-message-btn">Send Message</button>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Message History</h3>
+                            </div>
+                            <div class="list-item">
+                                <div>
+                                    <p><strong>Dr. Smith</strong> - Test results</p>
+                                    <small>Yesterday, 3:45 PM</small>
+                                </div>
+                                <div>
+                                    <span class="badge badge-success">Read</span>
+                                </div>
+                            </div>
+                            <div class="list-item">
+                                <div>
+                                    <p><strong>You</strong> - Medication question</p>
+                                    <small>June 5, 10:30 AM</small>
+                                </div>
+                                <div>
+                                    <span class="badge badge-success">Replied</span>
+                                </div>
+                            </div>
+                            <div class="list-item">
+                                <div>
+                                    <p><strong>Nurse Amy</strong> - Appointment reminder</p>
+                                    <small>June 3, 2:15 PM</small>
+                                </div>
+                                <div>
+                                    <span class="badge badge-success">Read</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-content" id="community-tab">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Community Chat</h3>
+                            </div>
+                            <div class="chat-container">
+                                <div class="chat-contacts">
+                                    <div class="chat-contact active">
+                                        <p><strong>Diabetes Support Group</strong></p>
+                                        <small>23 participants</small>
+                                    </div>
+                                    <div class="chat-contact">
+                                        <p><strong>Healthy Eating</strong></p>
+                                        <small>45 participants</small>
+                                    </div>
+                                    <div class="chat-contact">
+                                        <p><strong>Exercise Motivation</strong></p>
+                                        <small>31 participants</small>
+                                    </div>
+                                    <div class="chat-contact">
+                                        <p><strong>Mental Wellness</strong></p>
+                                        <small>28 participants</small>
+                                    </div>
+                                </div>
+                                <div class="chat-messages">
+                                    <div class="messages-container">
+                                        <div class="message received">
+                                            <p>Hello everyone! How are you all doing today?</p>
+                                            <small>Sarah - 10:15 AM</small>
+                                        </div>
+                                        <div class="message received">
+                                            <p>Doing well! Just got back from my morning walk.</p>
+                                            <small>John - 10:17 AM</small>
+                                        </div>
+                                        <div class="message sent">
+                                            <p>I'm doing great! My blood sugar has been stable this week.</p>
+                                            <small>You - 10:20 AM</small>
+                                        </div>
+                                        <div class="message received">
+                                            <p>That's awesome! Any tips for maintaining stable levels?</p>
+                                            <small>Mike - 10:22 AM</small>
+                                        </div>
+                                    </div>
+                                    <div class="message-input">
+                                        <input type="text" placeholder="Type your message here...">
+                                        <button class="btn">Send</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-content" id="contacts-tab">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Your Care Team</h3>
+                            </div>
+                            <div class="list-item">
+                                <div>
+                                    <p><strong>Dr. Smith</strong></p>
+                                    <small>Primary Care Physician</small>
+                                </div>
+                                <div>
+                                    <button class="btn btn-secondary">Message</button>
+                                    <button class="btn">Call</button>
+                                </div>
+                            </div>
+                            <div class="list-item">
+                                <div>
+                                    <p><strong>Dr. Johnson</strong></p>
+                                    <small>Endocrinologist</small>
+                                </div>
+                                <div>
+                                    <button class="btn btn-secondary">Message</button>
+                                    <button class="btn">Call</button>
+                                </div>
+                            </div>
+                            <div class="list-item">
+                                <div>
+                                    <p><strong>Nurse Amy</strong></p>
+                                    <small>Primary Care Nurse</small>
+                                </div>
+                                <div>
+                                    <button class="btn btn-secondary">Message</button>
+                                    <button class="btn">Call</button>
+                                </div>
+                            </div>
+                            <div class="list-item">
+                                <div>
+                                    <p><strong>Nutritionist</strong></p>
+                                    <small>Diet and Nutrition</small>
+                                </div>
+                                <div>
+                                    <button class="btn btn-secondary">Message</button>
+                                    <button class="btn">Call</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
+                <!-- Content & Support Page -->
                 <div id="content-support" class="page">
                     <div class="page-header">
                         <h1>Content & Support</h1>
                         <p>Resources for patients, parents, and professionals.</p>
                     </div>
-                    <!-- Content would go here -->
+
+                    <div class="mode-toggle">
+                        <button class="toggle-btn active" data-mode="patient">Patient</button>
+                        <button class="toggle-btn" data-mode="parent">Parent</button>
+                        <button class="toggle-btn" data-mode="professional">Professional</button>
+                    </div>
+
+                    <div class="content-mode" id="patient-content">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Educational Resources</h3>
+                            </div>
+                            <div class="list-item">
+                                <div>
+                                    <p><strong>Understanding Your Condition</strong></p>
+                                    <small>Learn about managing your health</small>
+                                </div>
+                                <button class="btn">View</button>
+                            </div>
+                            <div class="list-item">
+                                <div>
+                                    <p><strong>Nutrition Guide</strong></p>
+                                    <small>Healthy eating tips and recipes</small>
+                                </div>
+                                <button class="btn">View</button>
+                            </div>
+                            <div class="list-item">
+                                <div>
+                                    <p><strong>Exercise Recommendations</strong></p>
+                                    <small>Staying active safely</small>
+                                </div>
+                                <button class="btn">View</button>
+                            </div>
+                            <div class="list-item">
+                                <div>
+                                    <p><strong>Medication Management</strong></p>
+                                    <small>Tips for staying on track</small>
+                                </div>
+                                <button class="btn">View</button>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Support Resources</h3>
+                            </div>
+                            <div class="list-item">
+                                <div>
+                                    <p><strong>Local Support Groups</strong></p>
+                                    <small>Find in-person support in your area</small>
+                                </div>
+                                <button class="btn">Find Groups</button>
+                            </div>
+                            <div class="list-item">
+                                <div>
+                                    <p><strong>Online Communities</strong></p>
+                                    <small>Connect with others online</small>
+                                </div>
+                                <button class="btn">Join</button>
+                            </div>
+                            <div class="list-item">
+                                <div>
+                                    <p><strong>Crisis Resources</strong></p>
+                                    <small>Immediate help when you need it</small>
+                                </div>
+                                <button class="btn">View Resources</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="content-mode" id="parent-content" style="display: none;">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Resources for Parents</h3>
+                            </div>
+                            <div class="list-item">
+                                <div>
+                                    <p><strong>Helping Your Child Manage Their Health</strong></p>
+                                    <small>Strategies for supporting your child</small>
+                                </div>
+                                <button class="btn">View</button>
+                            </div>
+                            <div class="list-item">
+                                <div>
+                                    <p><strong>School Accommodations</strong></p>
+                                    <small>Ensuring proper support at school</small>
+                                </div>
+                                <button class="btn">View</button>
+                            </div>
+                            <div class="list-item">
+                                <div>
+                                    <p><strong>Age-Appropriate Education</strong></p>
+                                    <small>Teaching your child about their health</small>
+                                </div>
+                                <button class="btn">View</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="content-mode" id="professional-content" style="display: none;">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Resources for Professionals</h3>
+                            </div>
+                            <div class="list-item">
+                                <div>
+                                    <p><strong>Latest Research</strong></p>
+                                    <small>Stay up-to-date with current studies</small>
+                                </div>
+                                <button class="btn">View</button>
+                            </div>
+                            <div class="list-item">
+                                <div>
+                                    <p><strong>Treatment Guidelines</strong></p>
+                                    <small>Current best practices</small>
+                                </div>
+                                <button class="btn">View</button>
+                            </div>
+                            <div class="list-item">
+                                <div>
+                                    <p><strong>Patient Education Materials</strong></p>
+                                    <small>Resources to share with patients</small>
+                                </div>
+                                <button class="btn">View</button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
+                <!-- Data Sharing Page -->
                 <div id="data-sharing" class="page">
                     <div class="page-header">
                         <h1>Data Sharing</h1>
                         <p>Export your health data and manage sharing preferences.</p>
                     </div>
-                    <!-- Content would go here -->
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Export Data</h3>
+                        </div>
+                        <div class="form-group">
+                            <label for="export-format">Format</label>
+                            <select id="export-format">
+                                <option value="csv">CSV</option>
+                                <option value="pdf">PDF</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="export-date-range">Date Range</label>
+                            <select id="export-date-range">
+                                <option value="last-week">Last Week</option>
+                                <option value="last-month">Last Month</option>
+                                <option value="last-3-months">Last 3 Months</option>
+                                <option value="last-6-months">Last 6 Months</option>
+                                <option value="last-year">Last Year</option>
+                                <option value="custom">Custom Range</option>
+                            </select>
+                        </div>
+                        <div class="form-group" id="custom-date-range" style="display: none;">
+                            <label for="start-date">Start Date</label>
+                            <input type="date" id="start-date">
+                            <label for="end-date">End Date</label>
+                            <input type="date" id="end-date">
+                        </div>
+                        <div class="form-group">
+                            <label for="export-data-types">Data Types</label>
+                            <div>
+                                <input type="checkbox" id="export-blood-sugar" checked>
+                                <label for="export-blood-sugar">Blood Sugar</label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="export-medication" checked>
+                                <label for="export-medication">Medication</label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="export-food" checked>
+                                <label for="export-food">Food Diary</label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="export-activity" checked>
+                                <label for="export-activity">Activity</label>
+                            </div>
+                        </div>
+                        <button class="btn" id="export-data-btn">Export Data</button>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Share with Care Team</h3>
+                        </div>
+                        <div class="form-group">
+                            <label for="share-with">Share With</label>
+                            <select id="share-with">
+                                <option value="dr-smith">Dr. Smith</option>
+                                <option value="dr-johnson">Dr. Johnson</option>
+                                <option value="entire-team">Entire Care Team</option>
+                                <option value="new-provider">New Provider</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="share-date-range">Date Range</label>
+                            <select id="share-date-range">
+                                <option value="last-month">Last Month</option>
+                                <option value="last-3-months">Last 3 Months</option>
+                                <option value="last-6-months">Last 6 Months</option>
+                                <option value="last-year">Last Year</option>
+                                <option value="all">All Data</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="share-data-types">Data Types</label>
+                            <div>
+                                <input type="checkbox" id="share-blood-sugar" checked>
+                                <label for="share-blood-sugar">Blood Sugar</label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="share-medication" checked>
+                                <label for="share-medication">Medication</label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="share-food" checked>
+                                <label for="share-food">Food Diary</label>
+                            </div>
+                            <div>
+                                <input type="checkbox" id="share-activity" checked>
+                                <label for="share-activity">Activity</label>
+                            </div>
+                        </div>
+                        <button class="btn" id="share-data-btn">Share Data</button>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Multi-Device Sync</h3>
+                        </div>
+                        <p>Your data is automatically synced across all your devices.</p>
+                        <div class="list-item">
+                            <div>
+                                <p><strong>This device</strong></p>
+                                <small>Last synced: Just now</small>
+                            </div>
+                            <div>
+                                <span class="badge badge-success">Synced</span>
+                            </div>
+                        </div>
+                        <div class="list-item">
+                            <div>
+                                <p><strong>Mobile Phone</strong></p>
+                                <small>Last synced: 5 minutes ago</small>
+                            </div>
+                            <div>
+                                <span class="badge badge-success">Synced</span>
+                            </div>
+                        </div>
+                        <div class="list-item">
+                            <div>
+                                <p><strong>Tablet</strong></p>
+                                <small>Last synced: 1 hour ago</small>
+                            </div>
+                            <div>
+                                <span class="badge badge-success">Synced</span>
+                            </div>
+                        </div>
+                        <button class="btn btn-secondary" id="force-sync-btn">
+                            <i class="fas fa-sync"></i> Sync Now
+                        </button>
+                    </div>
                 </div>
             </div>
         </main>
@@ -883,6 +1498,7 @@
         const pages = document.querySelectorAll('.page');
         const navLinks = document.querySelectorAll('nav a');
         const notification = document.getElementById('notification');
+        const userGreeting = document.getElementById('user-greeting');
 
         // Dummy data for charts
         const moodData = {
@@ -909,8 +1525,10 @@
         function initApp() {
             // Check if user is logged in (from localStorage)
             const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+            const username = localStorage.getItem('username') || 'User';
             
             if (isLoggedIn) {
+                userGreeting.textContent = `Hello, ${username}!`;
                 showApp();
             } else {
                 showLogin();
@@ -926,6 +1544,12 @@
                     e.preventDefault();
                     const pageId = link.getAttribute('data-page');
                     showPage(pageId);
+                    
+                    // Update active nav link
+                    navLinks.forEach(navLink => {
+                        navLink.classList.remove('active');
+                    });
+                    link.classList.add('active');
                 });
             });
 
@@ -934,6 +1558,12 @@
 
             // Set up other event listeners
             setupEventListeners();
+
+            // Set up tab functionality
+            setupTabs();
+
+            // Set up mode toggles
+            setupModeToggles();
         }
 
         // Show the app (after login)
@@ -955,14 +1585,6 @@
                 page.classList.remove('active');
             });
             document.getElementById(pageId).classList.add('active');
-
-            // Update active nav link
-            navLinks.forEach(link => {
-                link.parentNode.classList.remove('active');
-                if (link.getAttribute('data-page') === pageId) {
-                    link.parentNode.classList.add('active');
-                }
-            });
         }
 
         // Handle login
@@ -977,6 +1599,7 @@
                 localStorage.setItem('isLoggedIn', 'true');
                 localStorage.setItem('username', username);
                 
+                userGreeting.textContent = `Hello, ${username}!`;
                 showApp();
                 showNotification('Login successful! Welcome back.');
             }
@@ -1143,6 +1766,100 @@
                     
                     showNotification('Item added to shopping list!');
                 }
+            });
+
+            document.getElementById('request-refill-btn').addEventListener('click', () => {
+                showNotification('Refill request sent to your pharmacy!');
+            });
+
+            // Appointments buttons
+            document.getElementById('add-appointment-btn').addEventListener('click', () => {
+                showNotification('Appointment booking feature would open here');
+            });
+
+            document.getElementById('set-appointment-reminder-btn').addEventListener('click', () => {
+                showNotification('Appointment reminder set!');
+            });
+
+            document.getElementById('sync-calendar-btn').addEventListener('click', () => {
+                showNotification('Calendar synced successfully!');
+            });
+
+            // Communication buttons
+            document.getElementById('send-care-team-message-btn').addEventListener('click', () => {
+                showNotification('Message sent to your care team!');
+            });
+
+            // Data Sharing buttons
+            document.getElementById('export-data-btn').addEventListener('click', () => {
+                const format = document.getElementById('export-format').value;
+                showNotification(`Data exported as ${format.toUpperCase()} successfully!`);
+            });
+
+            document.getElementById('share-data-btn').addEventListener('click', () => {
+                showNotification('Data shared with your care team!');
+            });
+
+            document.getElementById('force-sync-btn').addEventListener('click', () => {
+                showNotification('All devices synced successfully!');
+            });
+
+            // Date range toggle for export
+            document.getElementById('export-date-range').addEventListener('change', function() {
+                const customRange = document.getElementById('custom-date-range');
+                if (this.value === 'custom') {
+                    customRange.style.display = 'block';
+                } else {
+                    customRange.style.display = 'none';
+                }
+            });
+        }
+
+        // Set up tab functionality
+        function setupTabs() {
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const tabName = tab.getAttribute('data-tab');
+                    
+                    // Remove active class from all tabs
+                    tabs.forEach(t => t.classList.remove('active'));
+                    
+                    // Add active class to clicked tab
+                    tab.classList.add('active');
+                    
+                    // Hide all tab content
+                    document.querySelectorAll('.tab-content').forEach(content => {
+                        content.classList.remove('active');
+                    });
+                    
+                    // Show the selected tab content
+                    document.getElementById(`${tabName}-tab`).classList.add('active');
+                });
+            });
+        }
+
+        // Set up mode toggles
+        function setupModeToggles() {
+            const modeButtons = document.querySelectorAll('.toggle-btn');
+            modeButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const mode = button.getAttribute('data-mode');
+                    
+                    // Remove active class from all buttons
+                    modeButtons.forEach(btn => btn.classList.remove('active'));
+                    
+                    // Add active class to clicked button
+                    button.classList.add('active');
+                    
+                    // Hide all content modes
+                    document.querySelectorAll('.content-mode').forEach(content => {
+                        content.style.display = 'none';
+                    });
+                    
+                    // Show the selected content mode
+                    document.getElementById(`${mode}-content`).style.display = 'block';
+                });
             });
         }
 
